@@ -1,0 +1,61 @@
+{
+  "name": "Ad Script Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "webhook",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const { task_id, reference_script, outcome_description } = items[0].json;\n\nconst new_script = `Improved version of: ${reference_script}`;\nconst analysis = `Analysis based on: ${outcome_description}`;\n\nreturn [{ json: { task_id, new_script, analysis } }];"
+      },
+      "name": "Process Script",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://laravel-ai-integration.local/api/ad-scripts/{{ $json.task_id }}/result",
+        "method": "POST",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "={{ $json }}"
+      },
+      "name": "Send Result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [600, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Process Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Script": {
+      "main": [
+        [
+          {
+            "node": "Send Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
